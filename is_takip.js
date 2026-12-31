@@ -30,7 +30,7 @@ const saltOkunur = () => !!(D.durum && D.durum.salt_okunur);
 
 // ------------------------------------------------------------------ durum
 const IT = { isler: null, projeler: null, firmalar: null, form: null, degisti: false, kopyalar: [] };
-const DURUM_ALANLARI = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'sondaj', 'sondaja_atildi', 'laba_atildi', 'lab', 'riskli_rapor', 'rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi'];
+const DURUM_ALANLARI = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'sondaj', 'sondaja_atildi', 'laba_atildi', 'lab', 'riskli_rapor', 'rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi', 'teslim_edildi'];
 /* Tamamlanan işin (lab sonucu geldikten sonra) kapanış adımları, bu sırayla */
 const BITIS_ALANLARI = ['rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi'];
 const ALAN = {
@@ -48,6 +48,7 @@ const ALAN = {
   imza_cd:       { ad: 'İmza-CD',       kisa: 'İmza-CD', soru: 'İmzalar atıldı, CD hazırlandı mı?',  e: 'Tamam',   h: 'Bekliyor',  ornek: 'MÜH. İMZASI EKSİK' },
   tarama_geldi:  { ad: 'Tarama geldi',  kisa: 'T.Geldi', soru: 'Lab taraması geldi mi?',             e: 'Geldi',   h: 'Gelmedi',   ornek: '' },
   lab_taramasi:  { ad: 'Tarama yapıldı', kisa: 'T.Yapıldı', soru: 'Lab föyleri tarandı mı?',          e: 'Tarandı', h: 'Taranmadı', ornek: '' },
+  teslim_edildi: { ad: 'Teslim edildi', kisa: 'Teslim',    soru: 'İş müşteriye teslim edildi mi? (son adım)', e: 'Teslim edildi', h: 'Teslim edilmedi', ornek: '' },
 };
 const KIMDE = {
   musteri: { ad: 'Müşteriden bekleniyor', renk: 'sari',    ikon: 'musteri' },
@@ -58,6 +59,8 @@ const KIMDE = {
 };
 /* Rapor, imza-CD ve lab taraması da bitince iş listeden çıkar, "Bitti" sekmesinde durur */
 const BITTI_KUTU = { ad: 'Bitti', renk: '', ikon: 'tamam' };
+/* Son adım: biten iş müşteriye teslim edilince "Teslim Edildi" sekmesine geçer */
+const TESLIM_KUTU = { ad: 'Teslim Edildi', renk: 'yesil', ikon: 'tamam' };
 
 /* İşin sondajcısı: elle yazılmışsa o; yoksa sondaj notundan tahmin ("ÖMERE ATILDI" → ÖMER, "AYGÜN ABİYLE YAPILACAK" → AYGÜN ABİ).
  * Önce bilinen adlar (başka işlere yazılmış sondajcılar, mali takipteki sondajcılar) notta aranır. */
@@ -157,6 +160,7 @@ function isDurumu(i) {
   if (!d.kimde.length) d.kimde.push('tamam');
   d.bitisEksik = d.kimde[0] === 'tamam' ? BITIS_ALANLARI.filter(a => !i[a]) : [];
   d.bitti = d.kimde[0] === 'tamam' && !d.bitisEksik.length;
+  d.teslim = d.bitti && !!i.teslim_edildi;
   d.asama = asama(i, d);
   return d;
 }
@@ -168,7 +172,8 @@ function bekleniyor(liste) {          // ['mimari'] -> "Mimari bekleniyor", ['ev
 function asama(i, d) {
   const A = (sira, ad, kimde) => ({ sira, ad, kimde, renk: KIMDE[kimde].renk });
   if (d.kimde[0] === 'tamam') {
-    if (d.bitti) return A(9.9, 'Tamamlandı', 'tamam');
+    if (d.teslim) return A(9.95, 'Teslim edildi', 'tamam');
+    if (d.bitti) return A(9.9, 'Teslim edilecek', 'tamam');
     const ilk = d.bitisEksik[0];
     return A(9 + BITIS_ALANLARI.indexOf(ilk) / 10, { rapor_yazildi: 'Rapor yazılacak', imza_cd: 'İmza-CD bekliyor', tarama_geldi: 'Lab taraması gelmedi', lab_taramasi: 'Lab taraması yapılacak' }[ilk], 'tamam');
   }
@@ -310,10 +315,10 @@ async function islerSayfasi(isveren) {
   const s = suzgec();
   const tum = IT.isler.filter(i => !haricIsveren(i.isveren));
   const kapsam = isveren ? IT.isler.filter(i => ik(i.isveren) === isveren) : tum;
-  const say = { musteri: 0, biz: 0, sondaj: 0, lab: 0, tamam: 0, bitti: 0 };
+  const say = { musteri: 0, biz: 0, sondaj: 0, lab: 0, tamam: 0, bitti: 0, teslim: 0 };
   const fSay = {};
   kapsam.forEach(i => { const d = isDurumu(i); Object.entries(SUZGECLER).forEach(([k, v]) => { if (v.f(i, d)) fSay[k] = (fSay[k] || 0) + 1; }); });
-  kapsam.forEach(i => { const d = isDurumu(i); if (d.bitti) say.bitti++; else d.kimde.forEach(k => say[k]++); });
+  kapsam.forEach(i => { const d = isDurumu(i); if (d.teslim) say.teslim++; else if (d.bitti) say.bitti++; else d.kimde.forEach(k => say[k]++); });
   const iSay = {}; IT.isler.forEach(i => { if (devamEden(i)) iSay[ik(i.isveren)] = (iSay[ik(i.isveren)] || 0) + 1; });
   const aktif = tum.filter(devamEden).length;
   const cipIsv = isverenler().filter(a => iSay[a] || a === isveren);
@@ -327,7 +332,7 @@ async function islerSayfasi(isveren) {
       <a class="dugme" href="#/isler/rapor/${encodeURIComponent(isveren)}">${ikon('mesaj')}${isveren ? 'Rapor al' : 'Bütün işverenlerin raporu'}</a>
       ${saltOkunur() ? '' : `<a class="dugme ana" href="#/is/yeni/${encodeURIComponent(isveren)}">${ikon('arti')}Yeni iş</a>`}</div>
     <div class="ozet-kutular">
-      ${Object.entries(Object.assign({}, KIMDE, { bitti: BITTI_KUTU })).map(([k, v]) => `<button class="kart ozet-kutu ${s.kimde === k ? 'secili' : ''}" data-kimde="${k}">
+      ${Object.entries(Object.assign({}, KIMDE, { bitti: BITTI_KUTU, teslim: TESLIM_KUTU })).map(([k, v]) => `<button class="kart ozet-kutu ${s.kimde === k ? 'secili' : ''}" data-kimde="${k}">
         <div class="simge ${v.renk}">${ikon(v.ikon)}</div><div><div class="sayi">${say[k]}</div><div class="baslik">${v.ad}</div></div></button>`).join('')}
     </div>
     <div class="cipler">
@@ -339,7 +344,8 @@ async function islerSayfasi(isveren) {
         <div class="ara">${ikon('ara')}<input class="girdi" id="ara" placeholder="Mal sahibi, mahalle, ada, parsel ya da not ara" value="${esc(s.ara)}"></div>
         <select class="girdi" id="kimde"><option value="">Bütün durumlar</option>
           <optgroup label="Kimde bekliyor">${Object.entries(KIMDE).map(([k, v]) => `<option value="${k}" ${s.kimde === k ? 'selected' : ''}>${v.ad} (${say[k]})</option>`).join('')}
-            <option value="bitti" ${s.kimde === 'bitti' ? 'selected' : ''}>Bitti (${say.bitti})</option></optgroup>
+            <option value="bitti" ${s.kimde === 'bitti' ? 'selected' : ''}>Bitti (${say.bitti})</option>
+            <option value="teslim" ${s.kimde === 'teslim' ? 'selected' : ''}>Teslim Edildi (${say.teslim})</option></optgroup>
           <optgroup label="Aşama">${Object.entries(SUZGECLER).filter(([, v]) => !v.grup).map(([k, v]) => `<option value="${k}" ${s.kimde === k ? 'selected' : ''}>${v.ad} (${fSay[k] || 0})</option>`).join('')}</optgroup>
           <optgroup label="Tamamlananlar">${Object.entries(SUZGECLER).filter(([, v]) => v.grup === 'tamam').map(([k, v]) => `<option value="${k}" ${s.kimde === k ? 'selected' : ''}>${v.ad} (${fSay[k] || 0})</option>`).join('')}</optgroup></select>
         <select class="girdi" id="sira">
@@ -392,6 +398,7 @@ function hucre(i, alan, d) {
     mimari: true, evrak: true, zemin_degeri: !!i.mimari, geo: i.zemin_degeri, sondaj: i.bina_yikildi === 'evet',
     laba_atildi: i.sondaj, lab: i.laba_atildi, riskli_rapor: false,
     rapor_yazildi: d.kimde[0] === 'tamam', imza_cd: d.kimde[0] === 'tamam', tarama_geldi: d.kimde[0] === 'tamam', lab_taramasi: d.kimde[0] === 'tamam',
+    teslim_edildi: d.bitti,
   }[alan];
   const bosHucre = !i[alan] && (i.bos_alanlar || []).includes(alan);     // Excel'de boş bırakılmış
   const sinif = i[alan] ? 'var' : beklenen && !bosHucre ? 'yok' : 'bos';
@@ -406,13 +413,14 @@ function notSatirlari(i) {          // Excel'de hücreye yazılan yazılar, ayne
 }
 const SONDAJ_DEGER = { yok: { sondaj: false, sondaja_atildi: false }, atildi: { sondaj: false, sondaja_atildi: true }, yapildi: { sondaj: true, sondaja_atildi: false } };
 const SONDAJ_YAZI = { yok: 'Yapılmadı', atildi: 'Sondaja atıldı', yapildi: 'Yapıldı' };
-const SUTUNLAR = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'bina_yikildi', 'sondaj', 'laba_atildi', 'lab', 'riskli_rapor', 'rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi'];
+const SUTUNLAR = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'bina_yikildi', 'sondaj', 'laba_atildi', 'lab', 'riskli_rapor', 'rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi', 'teslim_edildi'];
 
 function tabloCiz(isveren) {
   const s = suzgec();
   const q = katla(s.ara.trim());
   let liste = IT.isler.filter(i => isveren ? ik(i.isveren) === isveren : !haricIsveren(i.isveren)).map(i => ({ i, d: isDurumu(i) }));
-  if (s.kimde === 'bitti' || s.kimde === 'bitti_eski') liste = liste.filter(x => x.d.bitti);       // "Bitti" sekmesi
+  if (s.kimde === 'teslim') liste = liste.filter(x => x.d.teslim);                                 // "Teslim Edildi" sekmesi
+  else if (s.kimde === 'bitti' || s.kimde === 'bitti_eski') liste = liste.filter(x => x.d.bitti && !x.d.teslim);       // "Bitti" sekmesi: bitmiş, teslim edilmemiş
   else {
     liste = liste.filter(x => !x.d.bitti);                         // biten işler listeden çıkar
     if (SUZGECLER[s.kimde]) liste = liste.filter(x => SUZGECLER[s.kimde].f(x.i, x.d));
@@ -742,7 +750,7 @@ function durumlariCiz() {
       <input class="girdi alan-not" id="sondajciGir" list="dlSondajci" value="${esc(f.sondajci || '')}" placeholder="${sc.ad ? esc(sc.ad) + ' (nottan tahmin)' : 'örn. ÖMER'}">
       <div class="secenekler kucuk-yazi soluk">${sc.tahmin ? 'Boş bırakılırsa nottan: ' + esc(sc.ad) : ''}</div></div>
       <datalist id="dlSondajci">${bilinenSondajcilar().sort(trSirala).map(a => `<option value="${esc(a)}">`).join('')}</datalist>` : '';
-  $('#durumlar').innerHTML = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'bina_yikildi', 'sondaj', 'laba_atildi', 'lab', 'riskli_rapor', ...BITIS_ALANLARI]
+  $('#durumlar').innerHTML = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'bina_yikildi', 'sondaj', 'laba_atildi', 'lab', 'riskli_rapor', ...BITIS_ALANLARI, 'teslim_edildi']
     .map(a => satir(a) + (a === 'sondaj' ? sondajciSatir : '')).join('');
   if ($('#sondajciGir')) $('#sondajciGir').oninput = e => { if (IT.form !== f) return; f.sondajci = e.target.value.toLocaleUpperCase('tr'); IT.degisti = true; };
   ikonlariDoldur($('#durumlar'));
@@ -776,7 +784,8 @@ function adimCubugu(i) {
     ['Evrak ve geo', 'Müşteriden', i.evrak && i.geo],
     ['Sondaj', i.sondaja_atildi && !i.sondaj ? 'Sondaja atıldı' : binaYikik(i) ? 'Bina yıkıldı' : 'Bina yıkılınca', i.sondaj],
     ['Lab', i.laba_atildi ? 'Laboratuvarda' : 'Laba gönderilir', i.laba_atildi && i.lab],
-    ['Rapor ve teslim', BITIS_ALANLARI.filter(a => i[a]).length + '/4 · rapor, imza-CD, tarama geldi, tarama yapıldı', BITIS_ALANLARI.every(a => i[a])],
+    ['Rapor ve tarama', BITIS_ALANLARI.filter(a => i[a]).length + '/4 · rapor, imza-CD, tarama geldi, tarama yapıldı', BITIS_ALANLARI.every(a => i[a])],
+    ['Teslim', 'Müşteriye teslim', !!i.teslim_edildi],
   ];
   const etkin = A.findIndex(x => !x[2]);
   return A.map(([ad, alt, tamam], n) => `<div class="adim ${tamam ? 'tamam' : ''} ${n === etkin ? 'etkin' : ''}">
@@ -803,7 +812,8 @@ function ozetCiz() {
   };
   $('#sonraki').innerHTML = m.length
     ? grup('musteri', 'Müşteriye yazılacak', 'musteri') + grup('sondaj', 'Sondajcıdan', 'saat') + grup('lab', 'Laboratuvardan', 'deney') + grup('biz', 'Bizde', 'el')
-    : d.bitti ? `<div class="mesaj tamam"><div class="m">İş tamamen bitti: rapor yazıldı, imza-CD ve lab taraması tamam.</div></div>`
+    : d.teslim ? `<div class="mesaj tamam"><div class="m">İş teslim edildi. Bütün adımlar tamam.</div></div>`
+    : d.bitti ? `<div class="mesaj-grup"><h4>${ikon('el')}Son adım</h4><div class="mesaj biz"><div class="m">${esc(kimlik(f))} teslim edilecek (rapor, imza-CD ve lab taraması tamam)</div></div></div>`
     : `<div class="mesaj-grup"><h4>${ikon('el')}Kapanış</h4>${d.bitisEksik.map(a => `<div class="mesaj biz"><div class="m">${esc(kimlik(f))} ${esc({ rapor_yazildi: 'rapor yazılacak', imza_cd: 'imza-CD bekliyor', tarama_geldi: 'lab taraması gelmedi', lab_taramasi: 'lab taraması yapılacak' }[a])}</div></div>`).join('')}</div>`;
   ikonlariDoldur($('#sonraki'));
 }

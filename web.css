@@ -23,7 +23,7 @@ body.girisli-degil .uygulama, body.girisli-degil .mobil-ust { display: none !imp
 .mobil-ust { display: none; }
 .menu-perde { display: none; }
 @media (max-width: 900px) {
-  .mobil-ust { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 30; background: #0f1b2a; color: #fff;
+  .mobil-ust { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 30; background: #0b2350; color: #fff;
     padding: calc(env(safe-area-inset-top) + 8px) 10px 8px; }
   .mobil-ad { flex: 1; font-weight: 650; font-size: 16px; text-align: center; }
   .mobil-dugme { width: 40px; height: 40px; border: none; background: transparent; color: #fff; border-radius: 10px; display: grid; place-items: center; }

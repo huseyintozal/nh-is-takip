@@ -6,12 +6,12 @@
  *   csvUret(isler)              -> Excel'de açılan CSV (TAKİP sayfasıyla aynı sütunlar)
  *   isGoc(i)                    -> eski kayıtları yeni alanlara tamamlar */
 
-const VERI_DURUM = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'sondaj', 'sondaja_atildi', 'laba_atildi', 'lab', 'riskli_rapor', 'rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi'];
+const VERI_DURUM = ['mimari', 'evrak', 'zemin_degeri', 'geo', 'sondaj', 'sondaja_atildi', 'laba_atildi', 'lab', 'riskli_rapor', 'rapor_yazildi', 'imza_cd', 'tarama_geldi', 'lab_taramasi', 'teslim_edildi'];
 const VERI_METIN = ['proje_id', 'firma_id', 'isveren', 'mahalle', 'mal_sahibi', 'ada', 'parsel', 'notlar', 'klasor', 'sondajci'];   // sondajci: sondajın verildiği kişi   // klasor: bilgisayardaki proje klasörü
 const VERI_ALAN_ADI = {
   mimari: 'Mimari', evrak: 'Evrak', zemin_degeri: 'Zemin değeri', geo: 'Geo', sondaj: 'Sondaj', sondaja_atildi: 'Sondaja atıldı',
   laba_atildi: 'Laba atıldı', lab: 'Lab sonucu', riskli_rapor: 'Riskli rapor', bina_yikildi: 'Bina yıkıldı',
-  rapor_yazildi: 'Rapor yazıldı', imza_cd: 'İmza-CD', tarama_geldi: 'Tarama geldi', lab_taramasi: 'Tarama yapıldı',
+  rapor_yazildi: 'Rapor yazıldı', imza_cd: 'İmza-CD', tarama_geldi: 'Tarama geldi', lab_taramasi: 'Tarama yapıldı', teslim_edildi: 'Teslim edildi',
 };
 
 const simdiIso = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -114,7 +114,7 @@ const BASLIK_ESLES = {
   'MİMARİ': 'mimari', 'EVRAK': 'evrak', 'GEO': 'geo', 'LAB': 'lab', 'ZEMİN DEĞERİ VERİLDİ': 'zemin_degeri',
   'ZEMİN DEĞERİ': 'zemin_degeri', 'LABA ATILDI': 'laba_atildi', 'RİSKLİ RAPOR': 'riskli_rapor', 'SONDAJ': 'sondaj',
   'BİNA YIKILDI': 'bina_yikildi', 'NOTLAR': 'notlar', 'NOT': 'notlar',
-  'RAPOR YAZILDI': 'rapor_yazildi', 'K RAPOR YAZILDI': 'rapor_yazildi', 'İMZA-CD': 'imza_cd', 'İMZA CD': 'imza_cd', 'TARAMA GELDİ': 'tarama_geldi', 'LAB TARAMASI': 'lab_taramasi', 'TARAMA YAPILDI': 'lab_taramasi',
+  'RAPOR YAZILDI': 'rapor_yazildi', 'K RAPOR YAZILDI': 'rapor_yazildi', 'İMZA-CD': 'imza_cd', 'İMZA CD': 'imza_cd', 'TARAMA GELDİ': 'tarama_geldi', 'LAB TARAMASI': 'lab_taramasi', 'TARAMA YAPILDI': 'lab_taramasi', 'TESLİM EDİLDİ': 'teslim_edildi', 'TESLİM': 'teslim_edildi',
 };
 function excelSatirlari(satirlar, sayfa = 'TAKİP') {
   if (!satirlar.length) return [];
@@ -181,7 +181,7 @@ function excelPlani(gelen, mevcut, guncelle, kim) {
 function csvUret(isler) {
   const h = v => { const s = String(v ?? ''); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const satirlar = [['İŞVEREN', 'MAHALLE', 'MAL SAHİBİ', 'ADA', 'PARSEL', 'MİMARİ', 'EVRAK', 'GEO', 'LAB',
-    'ZEMİN DEĞERİ VERİLDİ', 'LABA ATILDI', 'RİSKLİ RAPOR', 'SONDAJ', 'BİNA YIKILDI', 'NOTLAR', 'RAPOR YAZILDI', 'İMZA-CD', 'TARAMA GELDİ', 'LAB TARAMASI']];
+    'ZEMİN DEĞERİ VERİLDİ', 'LABA ATILDI', 'RİSKLİ RAPOR', 'SONDAJ', 'BİNA YIKILDI', 'NOTLAR', 'RAPOR YAZILDI', 'İMZA-CD', 'TARAMA GELDİ', 'LAB TARAMASI', 'TESLİM EDİLDİ']];
   isler.forEach(i => {
     const n = i.alan_notlari || {}, bos = i.bos_alanlar || [];
     const ev = (a, e = '+', hh = 'YOK') => n[a] || (bos.includes(a) ? '' : (i[a] ? e : hh));
@@ -189,7 +189,7 @@ function csvUret(isler) {
       ev('zemin_degeri', '+', 'VERİLMEDİ'), ev('laba_atildi', '+', 'ATILMADI'), n.riskli_rapor || (i.riskli_rapor ? '+' : i.riskli_kontrol ? 'KONTROL EDİLECEK' : bos.includes('riskli_rapor') ? '' : 'YOK'),
       n.sondaj || (bos.includes('sondaj') ? '' : i.sondaj ? 'YAPILDI' : i.sondaja_atildi ? 'SONDAJA ATILDI' : 'YAPILMADI'),
       n.bina_yikildi || ({ evet: 'EVET', hayir: 'HAYIR' }[i.bina_yikildi] || ''), i.notlar || '',
-      ev('rapor_yazildi'), ev('imza_cd'), ev('tarama_geldi'), ev('lab_taramasi')]);
+      ev('rapor_yazildi'), ev('imza_cd'), ev('tarama_geldi'), ev('lab_taramasi'), ev('teslim_edildi')]);
   });
   return '﻿' + satirlar.map(r => r.map(h).join(';')).join('\r\n') + '\r\n';
 }

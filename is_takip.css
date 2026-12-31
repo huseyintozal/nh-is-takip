@@ -1,10 +1,10 @@
 /* İş takibi — stil.css'e EK sınıflar. Yalnızca stil.css'teki renk değişkenlerini kullanır. */
 
 /* özet kutuları (kimde bekliyor) */
-.ozet-kutular { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+.ozet-kutular { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-bottom: 16px; }
 .ozet-kutu { padding: 14px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; border: 1px solid var(--cizgi); transition: border-color .15s, box-shadow .15s; text-align: left; font: inherit; }
-.ozet-kutu:hover { border-color: #b9d9d5; box-shadow: var(--golge2); }
-.ozet-kutu.secili { border-color: var(--vurgu); box-shadow: 0 0 0 3px rgba(15,118,110,.14); }
+.ozet-kutu:hover { border-color: #b4bccd; box-shadow: var(--golge2); }
+.ozet-kutu.secili { border-color: var(--vurgu); box-shadow: 0 0 0 3px rgba(11,35,80,.14); }
 .ozet-kutu .simge { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--cizgi2); color: var(--metin2); }
 .ozet-kutu .simge.sari { background: var(--sari-z); color: var(--sari); }
 .ozet-kutu .simge.turuncu { background: var(--turuncu-z); color: var(--turuncu); }
@@ -105,7 +105,7 @@ table.isler .ms-not b { font-weight: 600; }
 .mesaj.lab { background: var(--vurgu-acik); border-color: #c4e5e0; }
 .mesaj.tamam { background: var(--yesil-z); border-color: #bde7cb; }
 .kopya { border: none; background: none; cursor: pointer; color: var(--soluk); padding: 2px; border-radius: 6px; display: grid; place-items: center; }
-.kopya:hover { color: var(--vurgu); background: rgba(15,118,110,.08); }
+.kopya:hover { color: var(--vurgu); background: rgba(11,35,80,.08); }
 .kopya i { width: 15px; height: 15px; }
 .gecmis { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 .gecmis li { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--cizgi2); color: var(--metin2); }
@@ -141,7 +141,7 @@ table.isler .ms-not b { font-weight: 600; }
 .ara-satir .ara-ap { font-size: 13px; color: var(--metin2); white-space: nowrap; }
 .ara-bos { padding: 18px 12px; color: var(--soluk); text-align: center; font-size: 13px; }
 .ara-alt { padding: 8px 16px; border-top: 1px solid var(--cizgi2); font-size: 12px; color: var(--soluk); background: var(--yuzey2); }
-.menu a .kisayol { margin-left: auto; font-size: 11px; color: #8aa0b8; border: 1px solid rgba(255,255,255,.14); border-radius: 5px; padding: 0 5px; }
+.menu a .kisayol { margin-left: auto; font-size: 11px; color: #a4a9b8; border: 1px solid rgba(255,255,255,.14); border-radius: 5px; padding: 0 5px; }
 
 /* sondaj süzgecinde sondajcı çipleri */
 .sondajci-cipler { padding: 10px 16px; margin: 0; align-items: center; border-bottom: 1px solid var(--cizgi); }
