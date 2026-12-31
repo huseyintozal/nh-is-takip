@@ -1,10 +1,10 @@
-# İş Takibi (zemin etüdü iş ve mali takip) — geliştirme notları
+# NH Mühendislik İş Takibi (zemin etüdü iş ve mali takip) — geliştirme notları
 
 Kullanıcı: **Üstad** (Hüseyin, zemin etüdü). Türkçe, kısa, net ve samimi cevap ister. Teknik ayrıntıyı değil sonucu ve
 "ne yapmam lazım"ı söyle. Her değişiklikten sonra GitHub'a yükle (main), sürümü artır, ona Ctrl+F5 yapmasını söyle.
 
 ## Mimari
-- **Web uygulaması** (bu repo kökü) GitHub Pages'te yayında: https://huseyintozal.github.io/is-takip/
+- **Web uygulaması** (bu repo kökü) GitHub Pages'te yayında: https://huseyintozal.github.io/nh-is-takip/
   Saf HTML + vanilla JS (framework yok), Türkçe adlandırma. Telefona PWA olarak kurulur (manifest, `sw.js`).
 - **Veri: Supabase** (`ayar.js`: proje adresi + *publishable* anahtar — bunlar herkese açık olabilir; **service_role/secret anahtar asla repoya girmez**).
   Tablolar ve güvenlik kuralları `gelistirme/sql/` içinde (kullanıcı Supabase SQL Editor'da elle çalıştırır):
