@@ -5,7 +5,7 @@
  *  - is_takip.js'in çağırdığı api('GET', 'is_takip/isler') gibi istekler burada Supabase'e çevrilir,
  *    böylece arayüz kodu masaüstü sürümüyle aynı kalır. */
 
-const WEB_SURUM = 'B1.21.2';
+const WEB_SURUM = 'B1.21.3';
 const D = { durum: null, firmalar: null };
 const BULUT = { sb: null, eposta: '', rol: '', isler: new Map(), canli: 'bekliyor', tazeleZaman: null, bekleyenTazele: false };
 
@@ -280,7 +280,7 @@ function girisGoster(html) {
   document.body.classList.add('girisli-degil');
   const g = $('#giris');
   g.innerHTML = `<div class="giris-kart">
-    <div class="marka giris-marka"><div class="marka-ikon nh"><img src="ikon-192.png" alt="NH"></div>
+    <div class="marka giris-marka"><div class="marka-ikon nh"><img src="logo-beyaz.png" alt="NH"></div>
       <div><div class="marka-ad">NH Mühendislik</div><div class="marka-alt">İş Takibi</div></div></div>${html}</div>`;
   ikonlariDoldur(g);
 }
